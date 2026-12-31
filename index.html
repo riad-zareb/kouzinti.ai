@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kouzinti.ai — Smart Ingredient Meal Assistant</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #ffffff;
+      color: #111827;
+      line-height: 1.5;
+    }
+
+    /* Plain Header */
+    header {
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 18px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand span {
+      color: #4ade80;
+    }
+    .header-tag {
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+    .subtitle {
+      color: #4b5563;
+      margin-bottom: 28px;
+      font-size: 16px;
+    }
+
+    /* Panels */
+    .panel {
+      background-color: #f7f7f5;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 28px;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #15803d;
+      margin-bottom: 14px;
+    }
+
+    /* Photo Input Box */
+    .photo-box {
+      background-color: #ffffff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .photo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .upload-label {
+      display: inline-block;
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sample-btn {
+      background-color: #ffffff;
+      color: #15803d;
+      border: 1px solid #15803d;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #photoPreviewArea {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    #photoPreviewArea.visible {
+      display: flex;
+    }
+    #photoPreview {
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #e5e7eb;
+    }
+    .scan-status {
+      font-size: 14px;
+      color: #111827;
+    }
+    .scan-status strong {
+      color: #15803d;
+    }
+
+    /* Selected Ingredients Chips */
+    .selected-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      min-height: 40px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+    .selected-empty {
+      font-size: 14px;
+      color: #6b7280;
+    }
+    .selected-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #15803d;
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .selected-chip button {
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    /* Search & Category Controls */
+    .search-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      flex: 1 1 260px;
+      padding: 10px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 15px;
+      background: #ffffff;
+      color: #111827;
+    }
+    .search-input:focus {
+      outline: 2px solid #15803d;
+      border-color: #15803d;
+    }
+    .cat-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cat-tab {
+      background: #ffffff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-tab.active {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+
+    /* Searchable List Box */
+    .searchable-list {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 6px;
+    }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      font-size: 14px;
+      color: #111827;
+    }
+    .list-item:hover {
+      background: #f3f4f6;
+    }
+    .list-item.selected {
+      background: #ecfdf5;
+      border-color: #15803d;
+      color: #14532d;
+      font-weight: 600;
+    }
+    .item-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #6b7280;
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .list-item.selected .item-tag {
+      background: #15803d;
+      color: #ffffff;
+    }
+
+    /* Filters Row */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .filter-group label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+    select {
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #ffffff;
+      font-size: 14px;
+    }
+    .clear-btn {
+      margin-left: auto;
+      background: #ffffff;
+      color: #c2410c;
+      border: 1px solid #c2410c;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Result Sections */
+    .results-heading {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      margin: 28px 0 14px 0;
+    }
+    .results-heading.ai-heading {
+      color: #c2410c;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .card h3 {
+      font-size: 18px;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .meta {
+      font-size: 13px;
+      color: #4b5563;
+    }
+    .ready-note {
+      font-size: 14px;
+      font-weight: 600;
+      color: #15803d;
+      margin-top: 8px;
+    }
+    .ai-tip {
+      background-color: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: #9a3412;
+      margin-top: 10px;
+    }
+    .ai-tip strong {
+      color: #c2410c;
+    }
+    .card-btn {
+      background-color: #1e293b;
+      color: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    /* Recipe Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-box {
+      background: #ffffff;
+      max-width: 520px;
+      width: 100%;
+      border-radius: 8px;
+      padding: 28px;
+      border: 1px solid #e5e7eb;
+    }
+    .modal-box h2 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .modal-box ol {
+      margin: 14px 0 22px 20px;
+      color: #374151;
+    }
+    .modal-box li {
+      margin-bottom: 8px;
+    }
+
+    footer {
+      border-top: 1px solid #e5e7eb;
+      padding: 20px 32px;
+      text-align: center;
+      font-size: 14px;
+      color: #6b7280;
+      background: #f7f7f5;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">Kouzinti<span>.ai</span></div>
+    <div class="header-tag">Student Ingredient &amp; Cantine Leftover Assistant</div>
+  </header>
+
+  <main>
+    <h1>What ingredients do you have right now?</h1>
+    <p class="subtitle">Upload a photo or search your leftovers and dorm pantry below. Kouzinti.ai finds meals you can cook now—or tells you when you are only 1–2 ingredients away.</p>
+
+    <!-- PHOTO INPUT PANEL -->
+    <div class="panel">
+      <div class="panel-title">1. Add Ingredients via Photo (Prototype)</div>
+      <div class="photo-box">
+        <div>
+          <strong style="font-size:15px;color:#111827;">Snap your pantry or residency cantine plate</strong>
+          <p class="meta">Select a photo to auto-add detected items to your active ingredients.</p>
+        </div>
+        <div class="photo-actions">
+          <label class="upload-label" for="photoInput">Upload Photo</label>
+          <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+          <button class="sample-btn" onclick="runSamplePhotoScan()">Try Sample Cantine Photo</button>
+        </div>
+      </div>
+
+      <div id="photoPreviewArea">
+        <img id="photoPreview" alt="Uploaded ingredients preview">
+        <div id="scanStatus" class="scan-status"></div>
+      </div>
+    </div>
+
+    <!-- SEARCHABLE INGREDIENT PANEL -->
+    <div class="panel">
+      <div class="panel-title">2. Search &amp; Add Ingredients (<span id="selectedCount">0</span> selected &middot; <span id="catalogCount">0</span> available)</div>
+
+      <div id="selectedBar" class="selected-bar"></div>
+
+      <div class="search-controls">
+        <input
+          type="text"
+          id="ingredientSearch"
+          class="search-input"
+          placeholder="Search leftovers or pantry items (e.g., chicken, tlitli, crème fraîche, tortilla)..."
+          oninput="renderIngredientList()"
+        >
+        <div class="cat-tabs">
+          <button class="cat-tab active" data-cat="all" onclick="setCategory('all', this)">All</button>
+          <button class="cat-tab" data-cat="Leftover" onclick="setCategory('Leftover', this)">Leftovers</button>
+          <button class="cat-tab" data-cat="Pantry" onclick="setCategory('Pantry', this)">Dorm Pantry</button>
+        </div>
+      </div>
+
+      <div id="ingredientList" class="searchable-list"></div>
+
+      <div class="filters">
+        <div class="filter-group">
+          <label for="gearSelect">Equipment:</label>
+          <select id="gearSelect" onchange="renderRecipes()">
+            <option value="all">Any Equipment</option>
+            <option value="Single Burner">Single Burner Only</option>
+            <option value="No-Cook">No-Cook</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <input type="checkbox" id="leftoverOnly" onchange="renderRecipes()">
+          <label for="leftoverOnly">Uses Cantine Leftovers</label>
+        </div>
+        <button class="clear-btn" onclick="clearSelection()">Clear All</button>
+      </div>
+    </div>
+
+    <!-- RESULTS: READY NOW -->
+    <h2 class="results-heading">Ready to Cook Now (<span id="readyCount">0</span>)</h2>
+    <div id="readyGrid" class="cards-grid"></div>
+
+    <!-- RESULTS: 1-2 INGREDIENTS AWAY -->
+    <h2 class="results-heading ai-heading">AI Suggestions — Only 1 or 2 Ingredients Away (<span id="nearCount">0</span>)</h2>
+    <div id="nearGrid" class="cards-grid"></div>
+  </main>
+
+  <!-- RECIPE MODAL -->
+  <div id="recipeModal" class="modal-overlay" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h2 id="modalTitle">Recipe Title</h2>
+      <p id="modalMeta" class="meta"></p>
+      <ol id="modalSteps"></ol>
+      <button class="card-btn" style="width:100%;" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <footer>
+    Kouzinti.ai — Prototype by <strong>Zareb Mohamed Riad</strong>
+  </footer>
+
+  <script>
+    // Ordered catalog: Leftovers first (Proteins -> Dairy -> Grains/Pasta -> Dishes -> Legumes), then rich Dorm Pantry Staples
+    const INGREDIENTS = [
+      // Leftovers (15 items, cleanly ordered)
+      { name: "Chicken", category: "Leftover" },
+      { name: "Meat", category: "Leftover" },
+      { name: "Tuna (Leftover)", category: "Leftover" },
+      { name: "Boiled Eggs", category: "Leftover" },
+      { name: "Triangle Cheese", category: "Leftover" },
+      { name: "Rice (Leftover)", category: "Leftover" },
+      { name: "Tlitli", category: "Leftover" },
+      { name: "Spaghetti", category: "Leftover" },
+      { name: "Couscous", category: "Leftover" },
+      { name: "Purée", category: "Leftover" },
+      { name: "Gratin", category: "Leftover" },
+      { name: "Tajin Zitoun", category: "Leftover" },
+      { name: "Methouam", category: "Leftover" },
+      { name: "Lentils", category: "Leftover" },
+      { name: "Loubia", category: "Leftover" },
+
+      // Dorm Pantry Staples (Requested + Extended Algerian Dorm Selection)
+      { name: "Pasta", category: "Pantry" },
+      { name: "Tuna", category: "Pantry" },
+      { name: "Rice", category: "Pantry" },
+      { name: "Indomie", category: "Pantry" },
+      { name: "Crème Fraîche", category: "Pantry" },
+      { name: "Sauce Tomate", category: "Pantry" },
+      { name: "Shredded Cheese", category: "Pantry" },
+      { name: "Tortilla", category: "Pantry" },
+      { name: "Eggs", category: "Pantry" },
+      { name: "Toast", category: "Pantry" },
+      { name: "Baguette / Bread", category: "Pantry" },
+      { name: "Msemen", category: "Pantry" },
+      { name: "Sardines", category: "Pantry" },
+      { name: "Cachir", category: "Pantry" },
+      { name: "Cream Cheese", category: "Pantry" },
+      { name: "Butter", category: "Pantry" },
+      { name: "Milk", category: "Pantry" },
+      { name: "Plain Yogurt", category: "Pantry" },
+      { name: "Olive Oil", category: "Pantry" },
+      { name: "Harissa", category: "Pantry" },
+      { name: "Mayonnaise", category: "Pantry" },
+      { name: "Ketchup", category: "Pantry" },
+      { name: "Mustard", category: "Pantry" },
+      { name: "Garlic", category: "Pantry" },
+      { name: "Onion", category: "Pantry" },
+      { name: "Tomatoes", category: "Pantry" },
+      { name: "Potatoes", category: "Pantry" },
+      { name: "Bell Pepper", category: "Pantry" },
+      { name: "Olives", category: "Pantry" },
+      { name: "Canned Corn", category: "Pantry" },
+      { name: "Canned Mushrooms", category: "Pantry" },
+      { name: "Chickpeas", category: "Pantry" },
+      { name: "Oats", category: "Pantry" },
+      { name: "Flour", category: "Pantry" },
+      { name: "Spices / Ras el Hanout", category: "Pantry" },
+      { name: "Cumin", category: "Pantry" },
+      { name: "Parsley / Coriander", category: "Pantry" }
+    ];
+
+    const RECIPES = [
+      // Leftover-focused meals
+      {
+        title: "Creamy Chicken & Rice Skillet",
+        time: "10 min",
+        gear: "Single Burner",
+        usesLeftover: true,
+        ingredients: ["Rice (Leftover)", "Chicken", "Crème Fraîche", "Triangle Cheese"],
+        steps: [
+          "Warm leftover rice and shredded chicken in a skillet with a splash of water.",
+          "Stir in crème fraîche and triangle cheese until creamy.",
+          "Season to taste and serve hot."
+        ]
+      },
+      {
+        title: "Cheesy Tajin Zitoun Tortilla Wrap",
+        time: "8 min",
+        gear: "Single Burner",
+        usesLeftover: true,
+        ingredients: ["Tajin Zitoun", "Tortilla", "Shredded Cheese"],
+        steps: [
+          "Warm leftover tajin zitoun until the sauce thickens slightly.",
+          "Spoon chicken and olives onto a tortilla and top with shredded cheese.",
+          "Fold tight and toast in a dry skillet until golden."
+        ]
+      },
+      {
+        title: "Toasted Methouam Garlic Sandwich",
+        time: "7 min",
+        gear: "Single Burner",
+        usesLeftover: true,
+        ingredients: ["Methouam", "Baguette / Bread", "Triangle Cheese"],
+        steps: [
+          "Slice baguette and spread triangle cheese inside.",
+          "Crush warm methouam meatballs slightly and layer with sauce.",
+          "Press in a warm pan for 2 minutes until crisp."
+        ]
+      },
+      {
+        title: "Creamy Mushroom Tlitli Remix",
+        time: "10 min",
+        gear: "Single Burner",
+        usesLeftover: true,
+        ingredients: ["Tlitli", "Crème Fraîche", "Canned Mushrooms", "Shredded Cheese"],
+        steps: [
+          "Sauté canned mushrooms in a skillet for 2 minutes.",
+          "Add leftover tlitli and crème fraîche, stirring on low heat.",
+          "Top with shredded cheese and cover until melted."
+        ]
+      },
+      {
+        title: "Crispy Spaghetti Omelette (Frittata)",
+        time: "12 min",
+        gear: "Single Burner",
+        usesLeftover: true,
+        ingredients: ["Spaghetti", "Eggs", "Shredded Cheese", "Olive Oil"],
+        steps: [
+          "Whisk eggs with a pinch of salt and mix directly with leftover spaghetti.",
+          "Pour into an oiled skillet and sprinkle shredded cheese on top.",
+          "Cook covered for 5 minutes per side until golden and firm."
+        ]
+      },
+      {
+        title: "Loaded Purée & Meat Skillet Bake",
+        time: "10 min",
+        gear: "Single Burner",
+        usesLeftover: true,
+        ingredients: ["Purée", "Meat", "Shredded Cheese", "Butter"],
+        steps: [
+          "Warm leftover meat in a buttered pan.",
+          "Spread leftover purée evenly over the meat.",
+          "Sprinkle shredded cheese, cover on low heat for 4 minutes, and serve."
+        ]
+      },
+      {
+        title: "Gratin Melted Toast Pocket",
+        time: "6 min",
+        gear: "Single Burner",
+        usesLeftover: true,
+        ingredients: ["Gratin", "Toast", "Triangle Cheese"],
+        steps: [
+          "Spread triangle cheese on two slices of toast.",
+          "Place a spoonful of leftover gratin in the center.",
+          "Toast both sides in a pan until crisp and melted."
+        ]
+      },
+      {
+        title: "Spiced Loubia & Harissa Bowl",
+        time: "8 min",
+        gear: "Single Burner",
+        usesLeftover: true,
+        ingredients: ["Loubia", "Harissa", "Olive Oil", "Baguette / Bread"],
+        steps: [
+          "Reheat leftover loubia with half a spoon of harissa.",
+          "Drizzle olive oil on top right before serving.",
+          "Enjoy hot with crusty baguette."
+        ]
+      },
+      {
+        title: "Garlic Cumin Lentil Bowl",
+        time: "8 min",
+        gear: "Single Burner",
+        usesLeftover: true,
+        ingredients: ["Lentils", "Garlic", "Cumin", "Olive Oil"],
+        steps: [
+          "Warm olive oil with minced garlic and cumin for 1 minute.",
+          "Pour in leftover lentils and simmer for 4 minutes.",
+          "Serve hot as a hearty dorm dinner."
+        ]
+      },
+      {
+        title: "Couscous & Plain Yogurt Quick Bowl",
+        time: "5 min",
+        gear: "No-Cook",
+        usesLeftover: true,
+        ingredients: ["Couscous", "Plain Yogurt", "Butter"],
+        steps: [
+          "Fluff leftover couscous with a small piece of butter.",
+          "Top with cold plain yogurt and mix lightly.",
+          "Ready to eat in minutes with zero cooking."
+        ]
+      },
+      {
+        title: "Boiled Egg & Tuna Mayo Toast",
+        time: "5 min",
+        gear: "No-Cook",
+        usesLeftover: true,
+        ingredients: ["Boiled Eggs", "Tuna (Leftover)", "Mayonnaise", "Toast"],
+        steps: [
+          "Mash boiled eggs with leftover tuna and mayonnaise.",
+          "Season with pepper or a dab of mustard.",
+          "Spread generously onto toast slices."
+        ]
+      },
+      {
+        title: "Leftover Meat & Cheese Quesadilla",
+        time: "8 min",
+        gear: "Single Burner",
+        usesLeftover: true,
+        ingredients: ["Meat", "Tortilla", "Shredded Cheese", "Sauce Tomate"],
+        steps: [
+          "Spread a thin layer of sauce tomate on a tortilla.",
+          "Add chopped leftover meat and shredded cheese.",
+          "Fold in half and crisp both sides in a dry skillet."
+        ]
+      },
+      {
+        title: "Crispy Chicken & Corn Wrap",
+        time: "7 min",
+        gear: "No-Cook",
+        usesLeftover: true,
+        ingredients: ["Chicken", "Tortilla", "Canned Corn", "Mayonnaise"],
+        steps: [
+          "Mix shredded leftover chicken with canned corn and mayonnaise.",
+          "Spoon into the center of a tortilla and roll tightly.",
+          "Slice in half and eat immediately."
+        ]
+      },
+      {
+        title: "Cheesy Rice & Boiled Egg Fried Skillet",
+        time: "10 min",
+        gear: "Single Burner",
+        usesLeftover: true,
+        ingredients: ["Rice (Leftover)", "Boiled Eggs", "Sauce Tomate", "Shredded Cheese"],
+        steps: [
+          "Stir-fry leftover rice with sauce tomate for 4 minutes.",
+          "Chop boiled eggs and fold them into the rice.",
+          "Top with shredded cheese and cover until melted."
+        ]
+      },
+
+      // Dorm Pantry Staple meals
+      {
+        title: "Creamy Crème Fraîche Tuna Pasta",
+        time: "15 min",
+        gear: "Single Burner",
+        usesLeftover: false,
+        ingredients: ["Pasta", "Tuna", "Crème Fraîche", "Shredded Cheese"],
+        steps: [
+          "Boil pasta until tender and drain.",
+          "Stir in crème fraîche, tuna, and shredded cheese on low heat.",
+          "Mix until smooth and serve hot."
+        ]
+      },
+      {
+        title: "Classic Tomato & Tuna Student Pasta",
+        time: "15 min",
+        gear: "Single Burner",
+        usesLeftover: false,
+        ingredients: ["Pasta", "Tuna", "Sauce Tomate", "Garlic"],
+        steps: [
+          "Boil pasta in salted water and drain.",
+          "Warm sauce tomate with minced garlic and flaked tuna.",
+          "Toss pasta in the sauce and serve."
+        ]
+      },
+      {
+        title: "Creamy Upgraded Cheesy Indomie",
+        time: "7 min",
+        gear: "Single Burner",
+        usesLeftover: false,
+        ingredients: ["Indomie", "Eggs", "Crème Fraîche", "Shredded Cheese"],
+        steps: [
+          "Cook Indomie noodles for 3 minutes and drain most of the water.",
+          "Stir in seasoning, crème fraîche, and shredded cheese.",
+          "Top with a fried or soft-boiled egg."
+        ]
+      },
+      {
+        title: "Spicy Harissa Indomie Stir-Fry",
+        time: "8 min",
+        gear: "Single Burner",
+        usesLeftover: false,
+        ingredients: ["Indomie", "Harissa", "Eggs", "Canned Corn"],
+        steps: [
+          "Boil Indomie noodles and drain completely.",
+          "Toss in a pan with seasoning, harissa, and canned corn.",
+          "Crack an egg in, stir fast for 1 minute, and serve."
+        ]
+      },
+      {
+        title: "Dorm Tortilla Egg & Cheese Fold",
+        time: "7 min",
+        gear: "Single Burner",
+        usesLeftover: false,
+        ingredients: ["Tortilla", "Eggs", "Shredded Cheese", "Butter"],
+        steps: [
+          "Pour beaten eggs into a buttered skillet.",
+          "Press a tortilla directly onto the wet eggs.",
+          "Flip once set, add shredded cheese, fold, and toast."
+        ]
+      },
+      {
+        title: "Savory Cheesy French Toast",
+        time: "8 min",
+        gear: "Single Burner",
+        usesLeftover: false,
+        ingredients: ["Toast", "Eggs", "Milk", "Shredded Cheese"],
+        steps: [
+          "Whisk eggs with a splash of milk and a pinch of salt.",
+          "Dip toast slices and pan-fry until golden on one side.",
+          "Flip, top with shredded cheese, and cover until melted."
+        ]
+      },
+      {
+        title: "Cachir & Cream Cheese Msemen Roll",
+        time: "6 min",
+        gear: "Single Burner",
+        usesLeftover: false,
+        ingredients: ["Msemen", "Cachir", "Cream Cheese", "Harissa"],
+        steps: [
+          "Warm msemen in a dry skillet for 1 minute.",
+          "Spread cream cheese and a light touch of harissa.",
+          "Add sliced cachir, roll up, and toast slightly."
+        ]
+      },
+      {
+        title: "Quick Algerian Chakchouka",
+        time: "15 min",
+        gear: "Single Burner",
+        usesLeftover: false,
+        ingredients: ["Eggs", "Tomatoes", "Onion", "Bell Pepper", "Olive Oil"],
+        steps: [
+          "Sauté chopped onion and bell pepper in olive oil for 5 minutes.",
+          "Add diced tomatoes and simmer until thickened.",
+          "Crack eggs on top, cover for 4 minutes, and serve."
+        ]
+      },
+      {
+        title: "One-Pot Tomato & Rice Skillet",
+        time: "18 min",
+        gear: "Single Burner",
+        usesLeftover: false,
+        ingredients: ["Rice", "Sauce Tomate", "Onion", "Olive Oil", "Spices / Ras el Hanout"],
+        steps: [
+          "Sauté diced onion in olive oil with spices.",
+          "Add dry rice, sauce tomate, and double the volume of water.",
+          "Simmer covered on low heat for 15 minutes until absorbed."
+        ]
+      },
+      {
+        title: "No-Cook Sardine & Harissa Baguette",
+        time: "5 min",
+        gear: "No-Cook",
+        usesLeftover: false,
+        ingredients: ["Baguette / Bread", "Sardines", "Harissa", "Olives"],
+        steps: [
+          "Slice baguette lengthwise and spread harissa.",
+          "Layer sardines and sliced olives inside.",
+          "Press together and enjoy immediately."
+        ]
+      },
+      {
+        title: "Creamy Mushroom & Crème Fraîche Toast",
+        time: "9 min",
+        gear: "Single Burner",
+        usesLeftover: false,
+        ingredients: ["Toast", "Canned Mushrooms", "Crème Fraîche", "Garlic"],
+        steps: [
+          "Sauté canned mushrooms and garlic in a skillet for 3 minutes.",
+          "Stir in crème fraîche until thick and bubbling.",
+          "Spoon warm over crispy toast."
+        ]
+      },
+      {
+        title: "Tuna, Corn & Mayo Cold Sandwich",
+        time: "5 min",
+        gear: "No-Cook",
+        usesLeftover: false,
+        ingredients: ["Toast", "Tuna", "Canned Corn", "Mayonnaise"],
+        steps: [
+          "Drain tuna and canned corn, then mix with mayonnaise.",
+          "Spread between two slices of toast.",
+          "Cut diagonally and serve."
+        ]
+      },
+      {
+        title: "Crispy Potato & Egg Dorm Pan",
+        time: "15 min",
+        gear: "Single Burner",
+        usesLeftover: false,
+        ingredients: ["Potatoes", "Eggs", "Onion", "Olive Oil"],
+        steps: [
+          "Dice potatoes small and pan-fry with onion in olive oil until tender.",
+          "Pour beaten eggs over the potatoes.",
+          "Cover on low heat for 4 minutes until set."
+        ]
+      },
+      {
+        title: "Warm Spiced Chickpea Skillet",
+        time: "10 min",
+        gear: "Single Burner",
+        usesLeftover: false,
+        ingredients: ["Chickpeas", "Sauce Tomate", "Cumin", "Garlic", "Olive Oil"],
+        steps: [
+          "Warm olive oil with minced garlic and cumin.",
+          "Add chickpeas and sauce tomate, simmering for 6 minutes.",
+          "Serve hot with bread or toast."
+        ]
+      }
+    ];
+
+    let selectedIngredients = new Set([
+      "Rice (Leftover)", "Chicken", "Triangle Cheese"
+    ]);
+    let activeCategory = "all";
+
+    document.getElementById("catalogCount").textContent = INGREDIENTS.length;
+
+    function setCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll(".cat-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderIngredientList();
+    }
+
+    function toggleIngredient(name) {
+      if (selectedIngredients.has(name)) {
+        selectedIngredients.delete(name);
+      } else {
+        selectedIngredients.add(name);
+      }
+      renderSelectedBar();
+      renderIngredientList();
+      renderRecipes();
+    }
+
+    function renderSelectedBar() {
+      const bar = document.getElementById("selectedBar");
+      document.getElementById("selectedCount").textContent = selectedIngredients.size;
+      bar.innerHTML = "";
+
+      if (selectedIngredients.size === 0) {
+        bar.innerHTML = "<span class='selected-empty'>No ingredients selected yet. Search or click items below.</span>";
+        return;
+      }
+
+      Array.from(selectedIngredients).forEach(name => {
+        const chip = document.createElement("span");
+        chip.className = "selected-chip";
+        chip.innerHTML = `${name} <button type="button" aria-label="Remove ${name}">&times;</button>`;
+        chip.querySelector("button").onclick = () => toggleIngredient(name);
+        bar.appendChild(chip);
+      });
+    }
+
+    function renderIngredientList() {
+      const query = document.getElementById("ingredientSearch").value.trim().toLowerCase();
+      const container = document.getElementById("ingredientList");
+      container.innerHTML = "";
+
+      const matches = INGREDIENTS.filter(item => {
+        const matchesCat = activeCategory === "all" || item.category === activeCategory;
+        const matchesQuery = item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (matches.length === 0) {
+        container.innerHTML = "<p class='meta' style='padding:8px;'>No matching ingredients found.</p>";
+        return;
+      }
+
+      matches.forEach(item => {
+        const isSelected = selectedIngredients.has(item.name);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "list-item" + (isSelected ? " selected" : "");
+        btn.innerHTML = `<span>${item.name}</span><span class="item-tag">${isSelected ? "Added" : item.category}</span>`;
+        btn.onclick = () => toggleIngredient(item.name);
+        container.appendChild(btn);
+      });
+    }
+
+    function simulatePhotoDetection(imgSrc, detectedItems) {
+      const area = document.getElementById("photoPreviewArea");
+      const preview = document.getElementById("photoPreview");
+      const status = document.getElementById("scanStatus");
+
+      preview.src = imgSrc;
+      area.classList.add("visible");
+      status.innerHTML = "Scanning photo for ingredients...";
+
+      setTimeout(() => {
+        detectedItems.forEach(item => selectedIngredients.add(item));
+        renderSelectedBar();
+        renderIngredientList();
+        renderRecipes();
+        status.innerHTML =
+          `<strong>AI Detected (${detectedItems.length} items):</strong> ${detectedItems.join(", ")} — added to your ingredients!`;
+      }, 650);
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        simulatePhotoDetection(e.target.result, [
+          "Rice (Leftover)", "Chicken", "Crème Fraîche", "Triangle Cheese"
+        ]);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function runSamplePhotoScan() {
+      const sampleSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect width='120' height='120' fill='#f3f4f6'/><circle cx='60' cy='60' r='44' fill='#ffffff' stroke='#15803d' stroke-width='4'/><circle cx='48' cy='58' r='16' fill='#fef3c7'/><circle cx='72' cy='62' r='18' fill='#c2410c'/></svg>"
+      );
+      simulatePhotoDetection(sampleSvg, [
+        "Rice (Leftover)", "Chicken", "Crème Fraîche", "Toast"
+      ]);
+    }
+
+    function renderRecipes() {
+      const gear = document.getElementById("gearSelect").value;
+      const leftoverOnly = document.getElementById("leftoverOnly").checked;
+
+      const readyGrid = document.getElementById("readyGrid");
+      const nearGrid = document.getElementById("nearGrid");
+      readyGrid.innerHTML = "";
+      nearGrid.innerHTML = "";
+
+      const filtered = RECIPES
+        .filter(r => (gear === "all" || r.gear === gear) && (!leftoverOnly || r.usesLeftover))
+        .map(r => {
+          const matched = r.ingredients.filter(i => selectedIngredients.has(i));
+          const missing = r.ingredients.filter(i => !selectedIngredients.has(i));
+          return { ...r, matched, missing };
+        });
+
+      const readyList = filtered.filter(r => r.missing.length === 0);
+      const nearList = filtered
+        .filter(r => (r.missing.length === 1 || r.missing.length === 2) && r.matched.length > 0)
+        .sort((a, b) => a.missing.length - b.missing.length);
+
+      document.getElementById("readyCount").textContent = readyList.length;
+      document.getElementById("nearCount").textContent = nearList.length;
+
+      if (readyList.length === 0) {
+        readyGrid.innerHTML = "<p class='meta'>No full matches yet. Add more ingredients or check the AI suggestions below!</p>";
+      } else {
+        readyList.forEach(recipe => readyGrid.appendChild(buildCard(recipe, false)));
+      }
+
+      if (nearList.length === 0) {
+        nearGrid.innerHTML = "<p class='meta'>Select a few ingredients above to unlock AI suggestions that only need 1–2 extra items.</p>";
+      } else {
+        nearList.forEach(recipe => nearGrid.appendChild(buildCard(recipe, true)));
+      }
+    }
+
+    function buildCard(recipe, isNear) {
+      const card = document.createElement("div");
+      card.className = "card";
+      const missingCount = recipe.missing.length;
+      const itemWord = missingCount === 1 ? "ingredient" : "ingredients";
+
+      card.innerHTML = `
+        <div>
+          <h3>${recipe.title}</h3>
+          <p class="meta">${recipe.time} &middot; ${recipe.gear}${recipe.usesLeftover ? " &middot; Leftover Reuse" : ""}</p>
+          ${!isNear
+            ? `<p class="ready-note">You have all ${recipe.ingredients.length} ingredients!</p>`
+            : `<div class="ai-tip">
+                 <strong>AI Tip:</strong> You only need <strong>${missingCount} more ${itemWord}</strong> (${recipe.missing.join(", ")}) to make this meal.
+               </div>`
+          }
+        </div>
+        <button class="card-btn" onclick='openModal(${JSON.stringify(recipe).replace(/'/g, "&apos;")})'>
+          View Steps
+        </button>
+      `;
+      return card;
+    }
+
+    function openModal(recipe) {
+      document.getElementById("modalTitle").textContent = recipe.title;
+      document.getElementById("modalMeta").textContent =
+        `${recipe.time} · ${recipe.gear} · Ingredients: ${recipe.ingredients.join(", ")}`;
+      const list = document.getElementById("modalSteps");
+      list.innerHTML = recipe.steps.map(s => `<li>${s}</li>`).join("");
+      document.getElementById("recipeModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("recipeModal").classList.remove("open");
+    }
+
+    function clearSelection() {
+      selectedIngredients.clear();
+      document.getElementById("ingredientSearch").value = "";
+      document.getElementById("gearSelect").value = "all";
+      document.getElementById("leftoverOnly").checked = false;
+      document.getElementById("photoPreviewArea").classList.remove("visible");
+      renderSelectedBar();
+      renderIngredientList();
+      renderRecipes();
+    }
+
+    renderSelectedBar();
+    renderIngredientList();
+    renderRecipes();
+  </script>
+</body>
+</html>
